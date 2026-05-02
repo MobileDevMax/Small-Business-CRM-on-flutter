@@ -1,0 +1,177 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(CRMApp());
+
+class CRMApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Small Business CRM',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: ClientListPage(),
+    );
+  }
+}
+
+class Client {
+  String name;
+  String email;
+  String phone;
+  String notes;
+
+  Client({required this.name, required this.email, required this.phone, this.notes = ''});
+}
+
+class ClientListPage extends StatefulWidget {
+  @override
+  _ClientListPageState createState() => _ClientListPageState();
+}
+
+class _ClientListPageState extends State<ClientListPage> {
+  List<Client> clients = [];
+
+  void _addNewClient() async {
+    final newClient = await Navigator.push<Client>(
+      context,
+      MaterialPageRoute(builder: (context) => AddClientPage()),
+    );
+    if (newClient != null) {
+      setState(() {
+        clients.add(newClient);
+      });
+    }
+  }
+
+  void _viewClientDetails(Client client) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => ClientDetailPage(client: client)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Clients'),
+      ),
+      body: ListView.builder(
+        itemCount: clients.length,
+        itemBuilder: (context, index) {
+          final client = clients[index];
+          return ListTile(
+            title: Text(client.name),
+            subtitle: Text(client.email),
+            onTap: () => _viewClientDetails(client),
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _addNewClient,
+        child: Icon(Icons.add),
+        tooltip: 'Add New Client',
+      ),
+    );
+  }
+}
+
+class AddClientPage extends StatefulWidget {
+  @override
+  _AddClientPageState createState() => _AddClientPageState();
+}
+
+class _AddClientPageState extends State<AddClientPage> {
+  final _formKey = GlobalKey<FormState>();
+  String _name = '';
+  String _email = '';
+  String _phone = '';
+  String _notes = '';
+
+  void _saveClient() {
+    if (_formKey.currentState!.validate()) {
+      _formKey.currentState!.save();
+      final newClient = Client(
+        name: _name,
+        email: _email,
+        phone: _phone,
+        notes: _notes,
+      );
+      Navigator.pop(context, newClient);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Add New Client'),
+      ),
+      body: Padding(
+        padding: EdgeInsets.all(16.0),
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            children: [
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Name'),
+                validator: (value) => value!.isEmpty ? 'Please enter a name' : null,
+                onSaved: (value) => _name = value!.trim(),
+              ),
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Email'),
+                validator: (value) => value!.isEmpty ? 'Please enter an email' : null,
+                onSaved: (value) => _email = value!.trim(),
+              ),
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Phone'),
+                validator: (value) => value!.isEmpty ? 'Please enter a phone number' : null,
+                onSaved: (value) => _phone = value!.trim(),
+              ),
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Notes'),
+                onSaved: (value) => _notes = value!.trim(),
+              ),
+              SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: _saveClient,
+                child: Text('Save'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ClientDetailPage extends StatelessWidget {
+  final Client client;
+
+  ClientDetailPage({required this.client});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(client.name),
+      ),
+      body: Padding(
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Name: ${client.name}', style: TextStyle(fontSize: 18)),
+            SizedBox(height: 10),
+            Text('Email: ${client.email}', style: TextStyle(fontSize: 18)),
+            SizedBox(height: 10),
+            Text('Phone: ${client.phone}', style: TextStyle(fontSize: 18)),
+            SizedBox(height: 10),
+            Text('Notes: ${client.notes}', style: TextStyle(fontSize: 18)),
+          ],
+        ),
+      ),
+    );
+  }
+}
